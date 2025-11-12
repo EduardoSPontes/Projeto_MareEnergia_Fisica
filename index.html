@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Energia das Marés — Apresentação Interativa</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #021524; --card: rgba(255,255,255,0.04); --text: #e6f6ff;
+  --muted: #a9d6e5; --accent: #06b6d4; --glass: rgba(255,255,255,0.04);
+}
+[data-theme="light"]{
+  --bg:#0a1b2a; --card: rgba(255,255,255,0.05);
+  --text:#cce6ff; --muted:#89b8d9; --accent:#0ab6d4; --glass:rgba(255,255,255,0.05);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);color:var(--text);}
+.bg-video{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; display:flex; align-items:center; justify-content:center; background:black;}
+.bg-video video{width:100vw; height:100vh; object-fit:cover; filter:brightness(0.6) saturate(1.05);}
+.app{position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column;}
+header{display:flex; align-items:center; justify-content:space-between; padding:18px 24px; gap:12px; background: linear-gradient(180deg, rgba(0,0,0,0.08), transparent); backdrop-filter: blur(6px); position:sticky; top:0; z-index:5;}
+.brand{display:flex; gap:12px; align-items:center;}
+.logo{width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,var(--accent),#0ea5e9); display:flex; align-items:center; justify-content:center; color:#002; font-weight:800; box-shadow:0 6px 20px rgba(2,8,16,0.6);}
+nav{display:flex; gap:10px; align-items:center;}
+nav a{color:var(--text); text-decoration:none; padding:8px 12px; border-radius:8px; font-weight:600; opacity:0.95;}
+nav a:hover{background:var(--card); transform:translateY(-2px); transition:.15s;}
+.controls{display:flex; gap:8px; align-items:center;}
+.btn{background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--text); padding:8px 10px; border-radius:8px; cursor:pointer; font-weight:600;}
+.btn:active{transform:translateY(1px);}
+#screenOverlay{position: fixed; inset: 0; background: rgba(0,0,0,0.5); pointer-events: none; z-index: 999; transition: background 0.3s ease;}
+main{display:flex; gap:24px; padding:28px; flex:1; align-items:flex-start;}
+.left{flex:1; min-width:300px; max-width:900px;}
+.right{width:320px;}
+.hero{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:28px; border-radius:16px; box-shadow:0 10px 40px rgba(2,6,12,0.6); margin-bottom:18px;}
+.hero h1{font-size:32px; margin-bottom:8px; letter-spacing:-0.5px;}
+.hero p{color:var(--muted); margin-bottom:14px; line-height:1.45;}
+.hero .cta{display:flex; gap:12px; margin-top:8px;}
+.card{background:var(--card); padding:18px; border-radius:12px; margin-bottom:14px; box-shadow:0 6px 24px rgba(2,6,12,0.45);}
+.grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+.section-title{font-weight:700; margin-bottom:8px;}
+ul.clean{padding-left:18px; color:var(--muted);}
+.turbine-wrap{display:flex; gap:16px; align-items:center;}
+.turbine-visual{width:160px; height:160px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; box-shadow: inset 0 -6px 18px rgba(0,0,0,0.25);}
+.turbine-core{width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,#f8fafc, #cfeff8); display:flex; align-items:center; justify-content:center; color:#033; font-weight:800; cursor:pointer;}
+.turbine-blade{position:absolute; width:8px; height:54px; background:#f1f5f9; border-radius:6px; transform-origin: 50% 70%; top:20px; left:calc(50% - 4px);}
+.blade-1{transform: rotate(0deg) translateY(-18px);}
+.blade-2{transform: rotate(120deg) translateY(-18px);}
+.blade-3{transform: rotate(240deg) translateY(-18px);}
+.meter{width:100%; height:14px; background:rgba(0,0,0,0.12); border-radius:8px; overflow:hidden; margin-top:8px;}
+.meter i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),#7dd3fc); width:0%;}
+.quiz-question{font-weight:600; margin-bottom:10px;}
+.options{display:flex; flex-direction:column; gap:8px;}
+.option{padding:10px; border-radius:8px; background:rgba(255,255,255,0.02); cursor:pointer; border:1px solid rgba(255,255,255,0.03);}
+.option.correct{background:linear-gradient(90deg,#86efac,#a7f3d0); color:#052000;}
+.option.wrong{background:linear-gradient(90deg,#fca5a5,#fca5a5); color:#2b0000;}
+.dnd{display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;}
+.cards{display:flex; gap:10px; flex-wrap:wrap;}
+.card-term{padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.02); cursor:grab; border:1px dashed rgba(255,255,255,0.04);}
+.drop-target{min-width:200px; min-height:46px; padding:8px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px dashed rgba(255,255,255,0.04);}
+footer.note{text-align:center; padding:18px; color:var(--muted); font-size:14px;}
+@media (max-width: 880px){
+  main{flex-direction:column; padding:18px;}
+  .right{width:100%;}
+  .grid-2{grid-template-columns:1fr;}
+}
+@media (max-width: 600px){
+  header{
+    flex-direction:column;
+    text-align:center;
+    gap:10px;
+    padding:12px 14px;
+     transition: transform 0.4s ease, opacity 0.3s ease;
+  }
+
+  header.hide{
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+  nav{
+    flex-direction:column;
+    gap:8px;
+  }
+
+  nav a{
+    display:block;
+    padding:10px;
+    width:100%;
+    border-radius:6px;
+  }
+
+  main{
+    flex-direction:column;
+    padding:14px;
+    gap:16px;
+  }
+
+  .hero{
+    padding:18px;
+    text-align:center;
+  }
+
+  .hero h1{
+    font-size:24px;
+  }
+
+  .hero .cta{
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .grid-2{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .turbine-wrap{
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+
+  .turbine-visual{
+    width:120px;
+    height:120px;
+  }
+
+  .turbine-core{
+    width:64px;
+    height:64px;
+  }
+
+  .right{
+    width:100%;
+  }
+
+  .card{
+    padding:14px;
+  }
+
+  .btn, input, .option, .card-term{
+    font-size:14px;
+  }
+
+  footer.note{
+    font-size:13px;
+    padding:14px;
+  }
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="bg-video" aria-hidden="true">
+  <video id="bgVid" autoplay muted loop playsinline>
+    <source src="videos/1093652-uhd_3840_2160_30fps.mp4" type="video/mp4">
+  </video>
+</div>
+
+<div class="app" role="application">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">EM</div>
+    <div>
+      <div style="font-weight:800">Energia das Marés</div>
+      <div style="font-size:12px;color:var(--muted)">Simulação & Apresentação</div>
+    </div>
+  </div>
+  <nav aria-label="Principal">
+    <a href="#home">Início</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#vantagens">Vantagens</a>
+    <a href="#jogos">Atividades</a>
+    <a href="dados.html">Dados</a>
+    <a href="Apresentacao.html">Apresentação</a>
+    <a href="Grupo.html">Nosso Grupo</a>
+    <a href="Pratica.html">Prática</a>
+  </nav>
+  <div class="controls" role="toolbar" aria-label="Controles">
+    <button class="btn" id="themeToggle">Modo Claro</button>
+    <button class="btn" id="enterBtn">Entrar no Mar</button>
+    <button class="btn" id="muteBtn">Mudo</button>
+  </div>
+</header>
+
+<div id="screenOverlay"></div>
+
+<main>
+<section class="left">
+  <section id="home" class="hero card">
+    <h1>Energia das Marés — Potencial, Impacto e Simulação</h1>
+    <p>Explore como o movimento das marés pode gerar eletricidade. Use a turbina interativa, jogue quizzes educativos e aprenda vantagens e desvantagens com texto claro.</p>
+    <div class="cta">
+      <button class="btn" id="startSim">Abrir Simulação</button>
+      <button class="btn" id="openQuiz">Fazer Quiz</button>
+    </div>
+  </section>
+
+  <section id="sobre" class="card">
+    <div class="section-title">Sobre</div>
+    <p style="color:var(--muted)">A energia das marés usa o movimento periódico das águas (marés e correntes) para movimentar turbinas e gerar eletricidade. É previsível e renovável, sendo ideal para regiões costeiras com variação significativa de marés.</p>
+  </section>
+
+  <section id="vantagens" class="card grid-2">
+    <div>
+      <div class="section-title">Vantagens</div>
+      <ul class="clean">
+        <li>Previsibilidade: horários e intensidade mensuráveis.</li>
+        <li>Baixa emissão de carbono durante operação.</li>
+        <li>Longa vida útil de instalações.</li>
+        <li>Potencial para integrar com redes locais e armazenamento.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="section-title">Desvantagens</div>
+      <ul class="clean">
+        <li>Alto custo inicial de infraestrutura.</li>
+        <li>Impacto ambiental local (ecossistemas marinhos).</li>
+        <li>Manutenção complexa em ambiente marítimo.</li>
+        <li>Localização limitada a áreas costeiras favorecidas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">Resumo técnico (claro)</div>
+    <p style="color:var(--muted)">Turbinas de maré convertem energia cinética/potencial em elétrica via geradores. Sistemas de corrente (submersas) e de barragem (tide barrages). Eficiência depende do projeto, velocidade da corrente e tecnologia do rotor.</p>
+  </section>
+
+  <section id="jogos" class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+      <div class="section-title">Atividades interativas</div>
+      <div style="font-size:13px; color:var(--muted)">Aprenda brincando</div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div style="font-weight:700">Simulador — Turbina</div>
+        <div style="font-size:13px;color:var(--muted)">Clique na turbina ou pressione <strong>Espaço</strong></div>
+      </div>
+      <div style="display:flex; gap:14px; align-items:center; margin-top:12px">
+        <div class="turbine-wrap">
+          <div class="turbine-visual" aria-hidden="true">
+            <div id="turbineCore" class="turbine-core" role="button" aria-label="Turbina interativa">
+              <div class="turbine-blade blade-1"></div>
+              <div class="turbine-blade blade-2"></div>
+              <div class="turbine-blade blade-3"></div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px; color:var(--muted)">Energia acumulada</div>
+          <div class="meter"><i id="meterFill" style="width:0%"></i></div>
+          <div id="energyValue" style="font-weight:800; margin-top:8px">0 kWh</div>
+          <div style="margin-top:8px; font-size:13px; color:var(--muted)">Taxa de geração aumenta com cliques sequenciais.</div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button class="btn" id="boostBtn">Acelerar</button>
+            <button class="btn" id="resetSim">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-weight:700">Quiz Educativo</div>
+      <div id="quizArea" style="margin-top:10px">
+        <div id="quizQuestion" class="quiz-question">Clique em "Começar Quiz"</div>
+        <div class="options" id="quizOptions"></div>
+        <div style="display:flex; gap:8px; margin-top:10px">
+          <button class="btn" id="startQuiz">Começar Quiz</button>
+          <button class="btn" id="nextQuiz" disabled>Próxima</button>
+          <div id="quizScore" style="margin-left:auto; color:var(--muted)">Pontuação: 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700">Jogo: Combine termos</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:8px">Arraste o termo para a definição correta</div>
+      <div style="margin-top:12px" class="dnd">
+        <div class="cards" id="terms"></div>
+        <div>
+          <div class="drop-target" data-key="a" id="target-a">Local onde marés podem ser aproveitadas</div>
+          <div class="drop-target" data-key="b" id="target-b" style="margin-top:8px">Dispositivo que converte movimento em eletricidade</div>
+          <div class="drop-target" data-key="c" id="target-c" style="margin-top:8px">Vantagem: previsibilidade</div>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px">
+        <button class="btn" id="checkDnd">Verificar</button>
+        <div id="dndResult" style="margin-left:auto; color:var(--muted)">Progresso: 0/3</div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<aside class="right">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center">
+      <div style="font-weight:700">Recursos</div>
+      <div style="font-size:13px; color:var(--muted)">Links úteis</div>
+    </div>
+   <ul style="margin-top:8px; padding-left:0; list-style:none;">
+  <li style="margin-bottom:6px;">
+    <a href="https://www.pexels.com" target="_blank" rel="noopener"
+       style="color:var(--accent); text-decoration:none; font-weight:600; position:relative; padding-bottom:2px; transition: all 0.3s;">
+       Pexels - vídeos
+       <span style="position:absolute; left:0; bottom:0; width:0%; height:2px; background:var(--accent); transition:0.3s;"></span>
+    </a>
+  </li>
+  <li style="margin-bottom:6px;">
+    <a href="https://en.wikipedia.org/wiki/Tidal_power" target="_blank" rel="noopener"
+       style="color:var(--accent); text-decoration:none; font-weight:600; position:relative; padding-bottom:2px; transition: all 0.3s;">
+       Wikipedia - Tidal power
+       <span style="position:absolute; left:0; bottom:0; width:0%; height:2px; background:var(--accent); transition:0.3s;"></span>
+    </a>
+  </li>
+  <li>
+    <a href="#" id="downloadReport"
+       style="color:var(--accent); text-decoration:none; font-weight:600; position:relative; padding-bottom:2px; transition: all 0.3s;">
+       Baixar resumo (PDF) — placeholder
+       <span style="position:absolute; left:0; bottom:0; width:0%; height:2px; background:var(--accent); transition:0.3s;"></span>
+    </a>
+  </li>
+</ul>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div style="font-weight:700">Painel Rápido</div>
+    <div style="margin-top:8px; color:var(--muted)">Energia total</div>
+    <div id="panelEnergy" style="font-size:20px; font-weight:800; margin-top:6px">0 kWh</div>
+    <div style="margin-top:10px; color:var(--muted)">Modo</div>
+    <div style="margin-top:6px"><strong id="modeLabel">Imersivo</strong></div>
+  </div>
+</aside>
+</main>
+
+<footer class="note" role="contentinfo">
+  © 2025 — Projeto de Energia das Marés. Todos os direitos reservados.
+</footer>
+
+<audio id="ambientAudio" loop src="audio/mar-agitado-272999.mp3" preload="auto"></audio>
+
+<script>
+const body = document.body;
+const themeToggle = document.getElementById('themeToggle');
+const enterBtn = document.getElementById('enterBtn');
+const muteBtn = document.getElementById('muteBtn');
+const startSim = document.getElementById('startSim');
+const ambientAudio = document.getElementById('ambientAudio');
+const turbineCore = document.getElementById('turbineCore');
+const meterFill = document.getElementById('meterFill');
+const energyValue = document.getElementById('energyValue');
+const panelEnergy = document.getElementById('panelEnergy');
+const boostBtn = document.getElementById('boostBtn');
+const resetSim = document.getElementById('resetSim');
+const startQuiz = document.getElementById('startQuiz');
+const nextQuiz = document.getElementById('nextQuiz');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizOptions = document.getElementById('quizOptions');
+const quizScore = document.getElementById('quizScore');
+const openQuiz = document.getElementById('openQuiz');
+const termsWrap = document.getElementById('terms');
+const checkDnd = document.getElementById('checkDnd');
+const dndResult = document.getElementById('dndResult');
+const overlay = document.getElementById('screenOverlay');
+const downloadReportBtn = document.getElementById('downloadReport');
+
+let energy = 0;
+let spinInterval = null;
+let isMuted = true;
+let meterMax = 500;
+
+document.querySelectorAll('.right a').forEach(link => {
+  link.addEventListener('mouseover', e => {
+    const span = e.currentTarget.querySelector('span');
+    span.style.width = '100%';
+  });
+  link.addEventListener('mouseout', e => {
+    const span = e.currentTarget.querySelector('span');
+    span.style.width = '0%';
+  });
+});
+
+function setTheme(isLight){
+  body.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  themeToggle.textContent = isLight ? 'Modo Escuro' : 'Modo Claro';
+  overlay.style.background = isLight ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0)';
+}
+
+setTheme(false);
+
+themeToggle.addEventListener('click', () => {
+  setTheme(body.getAttribute('data-theme') === 'dark');
+});
+
+enterBtn.addEventListener('click', async () => {
+  try { await ambientAudio.play(); isMuted=false; } catch(e){}
+  document.getElementById('bgVid').play().catch(()=>{});
+  enterBtn.blur();
+  createBubbles(25);
+});
+
+startSim.addEventListener('click', ()=>{ document.getElementById('bgVid').scrollIntoView({behavior:'smooth'}); });
+
+muteBtn.addEventListener('click', ()=> {
+  isMuted = !isMuted;
+  ambientAudio.muted = isMuted;
+  muteBtn.textContent = isMuted ? 'Mudo' : 'Som';
+});
+
+let angle = 0;
+let velocity = 0.02;
+
+function renderTurbine(){
+  angle += velocity;
+  turbineCore.style.transform = `rotate(${angle}rad)`;
+  requestAnimationFrame(renderTurbine);
+}
+renderTurbine();
+
+function clickTurbine(boost=false){
+  velocity += boost ? 0.45 : 0.12;
+  energy += boost ? Math.floor(Math.random()*20)+15 : Math.floor(Math.random()*8)+4;
+  energy = Math.round(energy * 100) / 100;
+  updateMeter();
+  clearTimeout(spinInterval);
+  spinInterval = setTimeout(()=>{ velocity = Math.max(0.02, velocity*0.35); }, 1200);
+  if(!ambientAudio.muted){ ambientAudio.currentTime = Math.min(ambientAudio.duration-0.1, ambientAudio.currentTime + 0.08); }
+}
+
+turbineCore.addEventListener('click', ()=> clickTurbine(false));
+boostBtn.addEventListener('click', ()=> clickTurbine(true));
+resetSim.addEventListener('click', ()=> {
+  energy = 0; velocity = 0.02; updateMeter();
+});
+
+window.addEventListener('keydown', (e)=> {
+  if(e.code === 'Space'){ e.preventDefault(); clickTurbine(false); }
+});
+
+function updateMeter(){
+  const pct = Math.min(100, Math.round((energy/meterMax)*100));
+  meterFill.style.width = pct + '%';
+  energyValue.textContent = energy + ' kWh';
+  panelEnergy.textContent = energy + ' kWh';
+}
+
+const quizQuestions = [
+  { q:'O que é energia das marés?', a:['Energia gerada pelo movimento das marés','Energia do vento sobre a água','Energia gerada por ondas em tanques'], correct:0 },
+  { q:'Qual a principal vantagem da energia das marés?', a:['Altamente previsível','Baixo custo inicial','Totalmente sem impacto ambiental'], correct:0 },
+  { q:'Um desafio comum é:', a:['Manutenção em ambiente marinho','Falta de recurso hídrico','Dependência de combustíveis fósseis'], correct:0 },
+];
+let quizIndex = 0;
+let quizScoreVal = 0;
+
+function showQuizQuestion(i){
+  const item = quizQuestions[i];
+  quizQuestion.textContent = item.q;
+  quizOptions.innerHTML = '';
+  item.a.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className='option';
+    div.tabIndex = 0;
+    div.textContent = opt;
+    div.addEventListener('click', ()=> selectOption(div, idx));
+    quizOptions.appendChild(div);
+  });
+  nextQuiz.disabled = true;
+}
+
+function selectOption(el, idx){
+  Array.from(quizOptions.children).forEach(ch => ch.style.pointerEvents='none');
+  const correct = quizQuestions[quizIndex].correct;
+  if(idx === correct){ el.classList.add('correct'); quizScoreVal += 1; } else { el.classList.add('wrong'); quizOptions.children[correct].classList.add('correct'); }
+  quizScore.textContent = 'Pontuação: ' + quizScoreVal;
+  nextQuiz.disabled = false;
+}
+
+startQuiz.addEventListener('click', ()=> {
+  quizIndex = 0; quizScoreVal = 0; showQuizQuestion(quizIndex);
+  nextQuiz.disabled = true;
+  quizScore.textContent = 'Pontuação: 0';
+});
+nextQuiz.addEventListener('click', ()=> {
+  quizIndex++;
+  if(quizIndex >= quizQuestions.length){ 
+    quizQuestion.textContent = 'Quiz finalizado! Pontuação: ' + quizScoreVal; 
+    quizOptions.innerHTML=''; 
+    nextQuiz.disabled = true; 
+    return; 
+  }
+  showQuizQuestion(quizIndex);
+});
+openQuiz.addEventListener('click', ()=> { document.getElementById('jogos').scrollIntoView({behavior:'smooth'}); });
+
+const terms = [
+  { key:'a', label:'Costa / Estuário' },
+  { key:'b', label:'Turbina' },
+  { key:'c', label:'Previsibilidade' }
+];
+
+function initDnd(){
+  termsWrap.innerHTML = '';
+  terms.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'card-term';
+    d.textContent = t.label;
+    d.draggable = true;
+    d.dataset.key = t.key;
+    d.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', t.key); });
+    termsWrap.appendChild(d);
+  });
+
+  const targets = document.querySelectorAll('.drop-target');
+  targets.forEach(t => {
+    t.addEventListener('dragover', e => e.preventDefault());
+    t.addEventListener('drop', e => {
+      e.preventDefault();
+      const key = e.dataTransfer.getData('text/plain');
+      t.textContent = t.textContent.split(' — ')[0] + ' — ' + terms.find(x=>x.key===key).label;
+      t.dataset.filled = key;
+      t.style.border = '1px solid rgba(0,255,200,0.25)';
+    });
+  });
+}
+
+checkDnd.addEventListener('click', () => {
+  const targets = [
+    { id: 'target-a', ok: 'a' },
+    { id: 'target-b', ok: 'b' },
+    { id: 'target-c', ok: 'c' },
+  ];
+  let correct = 0;
+  targets.forEach(t => {
+    const el = document.getElementById(t.id);
+    if (!el) return;
+    const filled = el.dataset.filled;
+    if (filled === t.ok) { el.style.background = 'linear-gradient(90deg,#86efac,#a7f3d0)'; correct++; } 
+    else { el.style.background = 'linear-gradient(90deg,#fecaca,#fca5a5)'; }
+  });
+  dndResult.textContent = `Progresso: ${correct}/3`;
+});
+
+downloadReportBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  const summary = [
+    'Energia das Marés — Resumo',
+    '',
+    'O que é: A energia das marés é uma fonte de energia renovável que aproveita o movimento periódico das águas causado pela atração gravitacional da Lua e do Sol. Esse movimento gera correntes marítimas e elevação/queda do nível do mar, que podem ser convertidos em eletricidade por meio de turbinas ou barragens (tide barrages).',
+    '',
+    'Principais características:',
+    '- Previsível: horários e intensidade das marés podem ser estimados com alta precisão.',
+    '- Sustentável: não produz gases poluentes durante a operação.',
+    '- Alta durabilidade: instalações podem operar por décadas com manutenção adequada.',
+    '',
+    'Desafios:',
+    '- Alto custo inicial: construção de barragens ou turbinas submersas é cara.',
+    '- Impacto ambiental: pode afetar ecossistemas marinhos locais.',
+    '- Localização limitada: só é viável em áreas costeiras com variações significativas de marés.',
+    '',
+    'Aplicações:',
+    '- Produção de eletricidade em comunidades costeiras.',
+    '- Integração com redes de energia renovável.',
+    '- Pesquisa e educação sobre fontes de energia limpa.',
+    '',
+    `Energia gerada na simulação: ${energy} kWh`,
+    '',
+    'Gerado automaticamente pelo app interativo.'
+  ].join('\n');
+
+  const blob = new Blob([summary], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'resumo_energia_mares.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+initDnd();
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') document.body.classList.add('show-focus-outlines');
+});
+
+document.addEventListener('pointerdown', async () => {
+  try { await ambientAudio.play(); ambientAudio.muted = isMuted; } catch(e) {}
+}, { once: true });
+
+function createBubbles(count = 30) {
+  const bubbleContainer = document.createElement('div');
+  bubbleContainer.style.position = 'fixed';
+  bubbleContainer.style.inset = '0';
+  bubbleContainer.style.pointerEvents = 'none';
+  bubbleContainer.style.zIndex = '998';
+  document.body.appendChild(bubbleContainer);
+
+  for (let i = 0; i < count; i++) {
+    const bubble = document.createElement('div');
+    const size = Math.random() * 15 + 5;
+    bubble.style.width = bubble.style.height = size + 'px';
+    bubble.style.background = `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1))`;
+    bubble.style.borderRadius = '50%';
+    bubble.style.position = 'absolute';
+    bubble.style.left = Math.random() * window.innerWidth + 'px';
+    bubble.style.bottom = -size + 'px';
+    bubble.style.opacity = Math.random() * 0.6 + 0.3;
+    bubble.style.transform = `scale(${Math.random() * 0.8 + 0.4})`;
+    bubble.style.filter = `blur(${Math.random() * 2}px)`;
+    bubbleContainer.appendChild(bubble);
+
+    const speed = Math.random() * 1 + 0.5;
+    const sway = Math.random() * 40 - 20;
+
+    const animate = () => {
+      let bottom = parseFloat(bubble.style.bottom);
+      let left = parseFloat(bubble.style.left);
+      bottom += speed;
+      left += sway * 0.01;
+      bubble.style.bottom = bottom + 'px';
+      bubble.style.left = left + 'px';
+      if (bottom < window.innerHeight + 50) requestAnimationFrame(animate);
+      else bubble.remove();
+    };
+    requestAnimationFrame(animate);
+  }
+
+  setTimeout(() => { if (bubbleContainer) bubbleContainer.remove(); }, 10000);
+}
+
+let lastScroll = 0;
+const header = document.querySelector('header');
+
+window.addEventListener('scroll', () => {
+  const currentScroll = window.pageYOffset;
+  if (currentScroll > lastScroll && currentScroll > 60) {
+    header.classList.add('hide'); 
+  } else {
+    header.classList.remove('hide'); 
+  }
+  lastScroll = currentScroll;
+});
+</script>
+
+
+</body>
+</html>

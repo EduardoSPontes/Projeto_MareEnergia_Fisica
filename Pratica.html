@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Atividade Prática — Demonstração (Energia das Marés)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#031927;
+  --card: rgba(255,255,255,0.04);
+  --muted:#9fcbdc;
+  --accent:#09a6c2;
+  --accent-2:#58d1f0;
+  --glass: rgba(255,255,255,0.03);
+  --glass-2: rgba(255,255,255,0.02);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+  background:linear-gradient(180deg,var(--bg),#021623);
+  color:#e8f7fb;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 28px;
+  gap:16px;
+  background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.04));
+  position:sticky;
+  top:0;
+  z-index:40;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.brand{display:flex; align-items:center; gap:12px}
+.logo{
+  width:46px; height:46px;
+  border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; color:#002;
+}
+nav{display:flex; gap:12px; align-items:center}
+nav a{
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:600;
+  padding:6px 10px;
+  border-radius:8px
+}
+nav a:hover{color:#fff; background:var(--glass)}
+.wrap{
+  max-width:1200px;
+  margin:28px auto;
+  padding:0 18px;
+  display:grid;
+  grid-template-columns:1fr 360px;
+  gap:24px;
+  align-items:start;
+}
+@media (max-width: 980px){
+  .wrap{grid-template-columns:1fr; padding:0 12px}
+}
+.panel{
+  background:var(--card);
+  padding:18px;
+  border-radius:14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.video-area{display:flex; flex-direction:column; gap:12px}
+.video-wrap{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+  background:#000;
+  box-shadow:0 8px 28px rgba(0,0,0,0.6)
+}
+video{width:100%; height:auto; display:block; background:#000}
+.controls-bar{
+  display:flex; gap:8px; align-items:center;
+  padding:10px 12px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+}
+.btn{
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.06);
+  color:var(--muted);
+  padding:8px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:700
+}
+.btn:hover{border-color:var(--accent); color:var(--accent-2)}
+.time{font-weight:700; color:var(--muted); font-size:13px}
+.timeline{
+  position:relative;
+  height:8px;
+  background:rgba(255,255,255,0.04);
+  border-radius:6px;
+  overflow:hidden;
+  cursor:pointer;
+  flex:1
+}
+.progress{
+  position:absolute; left:0; top:0; bottom:0;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition: width 0.2s linear;
+}
+.markers{
+  position:absolute;
+  left:0; right:0; top:0; bottom:0;
+  pointer-events:none
+}
+aside .card{margin-bottom:14px}
+.annotations{display:flex; flex-direction:column; gap:8px; margin-top:8px}
+.note{background:var(--glass-2); padding:10px; border-radius:8px; color:var(--muted); font-size:14px}
+.note strong{color:#fff}
+.transcript{
+  height:220px;
+  overflow:auto;
+  padding:12px;
+  border-radius:8px;
+  background:rgba(0,0,0,0.25);
+  color:var(--muted);
+  font-size:14px
+}
+.transcript .line{
+  padding:6px 8px;
+  border-radius:6px;
+  margin-bottom:6px
+}
+.transcript .line.active{
+  background:linear-gradient(90deg, rgba(9,166,194,0.12), rgba(88,209,240,0.06));
+  color:#eaffff;
+}
+.markers-list{display:flex; gap:8px; flex-wrap:wrap}
+.marker-btn{
+  background:transparent;
+  border:1px dashed rgba(255,255,255,0.06);
+  padding:8px 10px;
+  border-radius:8px;
+  color:var(--muted);
+  cursor:pointer
+}
+.marker-btn:hover{border-color:var(--accent); color:#fff}
+.quiz{display:flex; flex-direction:column; gap:8px}
+.q-option{
+  padding:8px 10px;
+  border-radius:8px;
+  background:rgba(255,255,255,0.02);
+  cursor:pointer;
+  border:1px solid rgba(255,255,255,0.04)
+}
+.q-option.correct{background:linear-gradient(90deg,#86efac,#a7f3d0); color:#032}
+footer{margin-top:28px; text-align:center; color:var(--muted); font-size:13px}
+@media (max-width:600px){
+  header{
+    flex-direction:column;
+    gap:10px;
+    padding:14px 18px;
+      transition: transform 0.4s ease, opacity 0.3s ease;
+  }
+
+  header.hide{
+  transform: translateY(-100%);
+  opacity: 0;
+}
+  nav{
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+  }
+  .wrap{
+    grid-template-columns:1fr;
+    padding:0 10px;
+    margin:20px auto;
+    gap:18px;
+  }
+  .logo{
+    width:40px;
+    height:40px;
+    font-size:15px;
+  }
+  .panel{
+    padding:14px;
+    border-radius:12px;
+  }
+  .controls-bar{
+    flex-wrap:wrap;
+    gap:6px;
+    padding:8px 10px;
+  }
+  .timeline{
+    height:6px;
+  }
+  .transcript{
+    height:180px;
+    font-size:13px;
+  }
+  .note{
+    font-size:13px;
+    padding:8px;
+  }
+  .btn, .marker-btn, .q-option{
+    font-size:13px;
+    padding:7px 9px;
+  }
+  video{
+    border-radius:10px;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">EM</div>
+    <div>
+      <div style="font-weight:800">Atividade Prática — Demonstração</div>
+      <div style="font-size:13px;color:var(--muted)">Explicação detalhada + interatividade</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#video">Vídeo</a>
+    <a href="#explicacao">Explicação</a>
+    <a href="#anotacoes">Anotações</a>
+    <a href="#quiz">Quiz</a>
+    <a href="dados.html">Dados</a>
+    <a href="index.html">Inicio</a>
+    <a href="Grupo.html">Nosso Grupo</a>
+    <a href="Apresentacao.html">Apresentação</a>
+  </nav>
+</header>
+<main class="wrap">
+  <div>
+    <div class="panel video-area" id="video">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">Demonstração prática — Energia das Marés</div>
+        <div style="font-size:13px;color:var(--muted)">Use os controles abaixo para explorar o vídeo</div>
+      </div>
+      <div class="video-wrap" style="margin-top:12px;">
+        <video id="demoVideo" controls>
+          <source src="videos/VID_20251110_154457.mp4" type="video/mp4">
+          Seu navegador não suporta vídeo.
+        </video>
+      </div>
+      <div class="controls-bar" style="margin-top:8px;display:flex;align-items:center;">
+        <button class="btn" id="playPause">Play</button>
+        <button class="btn" id="skipBack">« 10s</button>
+        <button class="btn" id="skipForward">10s »</button>
+        <div style="display:flex;align-items:center;gap:10px;flex:1;margin-left:8px;">
+          <div class="timeline" id="timeline">
+            <div class="progress" id="progress"></div>
+            <div class="markers" id="markerLayer"></div>
+          </div>
+          <div class="time" id="timeDisplay">00:00 / 00:00</div>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div class="note">Clique nos marcadores abaixo para saltar para pontos importantes do experimento.</div>
+        <div style="flex:1"></div>
+        <button class="btn" id="addMarkerBtn">Adicionar marcador</button>
+        <button class="btn" id="downloadNotes">Baixar resumo</button>
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-weight:700; margin-bottom:8px">Marcadores</div>
+        <div class="markers-list" id="markersList"></div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <div style="font-weight:800">Transcrição & Anotações sincronizadas</div>
+          <div style="font-size:13px;color:var(--muted)">Clique numa linha para ir ao momento</div>
+        </div>
+        <div class="transcript" id="transcript"></div>
+      </div>
+    </div>
+    <div class="panel" id="explicacao" style="margin-top:18px;">
+      <div style="font-weight:800; margin-bottom:10px">Explicação completa da atividade (resumo e entendimento)</div>
+      <div style="color:var(--muted); line-height:1.5; font-size:15px; max-height:420px; overflow:auto; padding-right:8px;">
+        <div id="fullExplanation"></div>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel card">
+      <div style="font-weight:800">Resumo Rápido</div>
+      <div style="color:var(--muted); margin-top:8px; font-size:14px">
+        <ul style="padding-left:16px; margin:6px 0;">
+          <li><strong>Tipo:</strong> Demonstração prática</li>
+          <li><strong>Duração:</strong> <span id="metaDuration">--:--</span></li>
+          <li><strong>Objetivo:</strong> Mostrar princípio de conversão de energia mecânica em elétrica</li>
+          <li><strong>Local:</strong> Simulação / bancada</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel card" style="margin-top:14px">
+      <div style="font-weight:800">Passos da Atividade</div>
+      <div class="annotations" id="stepsList" style="margin-top:8px"></div>
+    </div>
+    <div class="panel card" style="margin-top:14px">
+      <div style="font-weight:800; margin-bottom:8px">Quiz rápido</div>
+      <div class="quiz" id="quizArea"></div>
+    </div>
+    <div class="panel card" style="margin-top:14px">
+      <div style="font-weight:800">Recursos</div>
+      <div style="margin-top:8px; color:var(--muted); font-size:14px">
+        <ul style="padding-left:16px">
+          <li>La Rance — caso histórico</li>
+          <li>Artigos sobre turbinas de corrente</li>
+          <li>Normas de impacto ambiental</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div style="color:var(--muted); margin-top:6px">Use esta página para apresentar a atividade prática em sala — controles, anotações e quiz ajudam na exposição.</div>
+</footer>
+<script>
+const video=document.getElementById('demoVideo');
+const playPauseBtn=document.getElementById('playPause');
+const skipBackBtn=document.getElementById('skipBack');
+const skipFwdBtn=document.getElementById('skipForward');
+const progressEl=document.getElementById('progress');
+const timeline=document.getElementById('timeline');
+const timeDisplay=document.getElementById('timeDisplay');
+const markersLayer=document.getElementById('markerLayer');
+const markersList=document.getElementById('markersList');
+const addMarkerBtn=document.getElementById('addMarkerBtn');
+const transcriptEl=document.getElementById('transcript');
+const metaDuration=document.getElementById('metaDuration');
+const fullExplanation=document.getElementById('fullExplanation');
+const stepsList=document.getElementById('stepsList');
+const downloadNotesBtn=document.getElementById('downloadNotes');
+const quizArea=document.getElementById('quizArea');
+let markers=[];
+
+function formatTime(s){
+  if(!isFinite(s)) return '00:00';
+  const mm=Math.floor(s/60).toString().padStart(2,'0');
+  const ss=Math.floor(s%60).toString().padStart(2,'0');
+  return `${mm}:${ss}`;
+}
+
+video.addEventListener('loadedmetadata', ()=>{
+  timeDisplay.textContent=`${formatTime(0)} / ${formatTime(video.duration)}`;
+  metaDuration.textContent=formatTime(video.duration);
+  populateLongExplanation();
+});
+
+playPauseBtn.addEventListener('click', ()=>{
+  if(video.paused){video.play(); playPauseBtn.textContent='Pause';}
+  else{video.pause(); playPauseBtn.textContent='Play';}
+});
+video.addEventListener('play', ()=>playPauseBtn.textContent='Pause');
+video.addEventListener('pause', ()=>playPauseBtn.textContent='Play');
+skipBackBtn.addEventListener('click', ()=>{video.currentTime=Math.max(0,video.currentTime-10);});
+skipFwdBtn.addEventListener('click', ()=>{video.currentTime=Math.min(video.duration,video.currentTime+10);});
+video.addEventListener('timeupdate', updateProgress);
+function updateProgress(){
+  const pct=(video.currentTime/video.duration)*100;
+  progressEl.style.width=pct+'%';
+  timeDisplay.textContent=`${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+  highlightTranscript(video.currentTime);
+}
+timeline.addEventListener('click',(e)=>{
+  const rect=timeline.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  const pct=x/rect.width;
+  video.currentTime=pct*video.duration;
+});
+function addMarker(time,label){
+  const id='m'+Date.now();
+  markers.push({time,label,id});
+  renderMarkers();
+  renderMarkersList();
+}
+function renderMarkers(){
+  markersLayer.innerHTML='';
+  const w=timeline.clientWidth;
+  markers.forEach(m=>{
+    const el=document.createElement('div');
+    el.style.position='absolute';
+    el.style.left=(m.time/video.duration*100)+'%';
+    el.style.top='0';
+    el.style.bottom='0';
+    el.style.width='2px';
+    el.style.background='rgba(255,255,255,0.6)';
+    el.title=m.label+' — '+formatTime(m.time);
+    el.style.pointerEvents='auto';
+    el.style.transform='translateX(-1px)';
+    el.style.cursor='pointer';
+    el.addEventListener('click',(ev)=>{ev.stopPropagation(); video.currentTime=m.time;});
+    markersLayer.appendChild(el);
+  });
+}
+function renderMarkersList(){
+  markersList.innerHTML='';
+  markers.forEach(m=>{
+    const btn=document.createElement('button');
+    btn.className='marker-btn';
+    btn.textContent=`${formatTime(m.time)} — ${m.label}`;
+    btn.addEventListener('click',()=>video.currentTime=m.time);
+    markersList.appendChild(btn);
+  });
+}
+addMarkerBtn.addEventListener('click', ()=>{
+  const label=prompt('Nome do marcador:','Ponto importante');
+  if(label!==null) addMarker(video.currentTime,label||'Marcador');
+});
+const transcript=[
+  {t:0,text:'Apresentação: introdução ao experimento e objetivos.'},
+  {t:6,text:'Mostra a montagem da bancada e sensores.'},
+  {t:18,text:'Ligando a turbina manualmente e observando rotação.'},
+  {t:34,text:'Medição de tensão no gerador durante rotação.'},
+  {t:48,text:'Discussão sobre perdas mecânicas e eficiência.'},
+  {t:65,text:'Demonstração de como acelerar e reduzir fluxo.'},
+  {t:80,text:'Observações finais e recomendações de manutenção.'}
+];
+function renderTranscript(){
+  transcriptEl.innerHTML='';
+  transcript.forEach((line,i)=>{
+    const div=document.createElement('div');
+    div.className='line';
+    div.dataset.time=line.t;
+    div.innerHTML=`<strong>${formatTime(line.t)}</strong> — ${line.text}`;
+    div.addEventListener('click',()=>{video.currentTime=line.t;});
+    transcriptEl.appendChild(div);
+  });
+}
+function highlightTranscript(now){
+  const lines=transcriptEl.querySelectorAll('.line');
+  lines.forEach(l=>{
+    const t=parseFloat(l.dataset.time);
+    const next=getNextTimestamp(t);
+    if(now>=t && (next===null||now<next)) l.classList.add('active');
+    else l.classList.remove('active');
+  });
+}
+function getNextTimestamp(t){
+  const times=transcript.map(x=>x.t).sort((a,b)=>a-b);
+  for(let i=0;i<times.length;i++) if(times[i]===t) return times[i+1]||null;
+  return null;
+}
+renderTranscript();
+function populateLongExplanation(){
+  const parts=[];
+  parts.push('<h3>Explicação detalhada da demonstração — Energia das Marés</h3>');
+  parts.push('<p>O experimento demonstra como gerar energia elétrica a partir do movimento das marés, usando turbina e gerador.</p>');
+  parts.push('<h4>Objetivos</h4><ol>');
+  parts.push('<li>Compreender conversão de energia das marés.</li>');
+  parts.push('<li>Observar turbina e gerador.</li>');
+  parts.push('<li>Analisar relação entre fluxo e energia gerada.</li>');
+  parts.push('<li>Discutir eficiência e perdas.</li>');
+  parts.push('</ol><h4>Materiais</h4><ul>');
+  parts.push('<li>Turbina modelo</li><li>Gerador elétrico</li><li>Multímetro</li>');
+  parts.push('<li>Recipiente com fluxo de água</li><li>Cabos e suportes</li></ul>');
+  parts.push('<h4>Procedimento</h4><ol>');
+  parts.push('<li>Explicação inicial.</li>');
+  parts.push('<li>Montagem da turbina.</li>');
+  parts.push('<li>Fluxo de água inicia rotação.</li>');
+  parts.push('<li>Gerador transforma energia mecânica em elétrica.</li>');
+  parts.push('<li>Observação da variação de tensão.</li>');
+  parts.push('<li>Conclusão e recomendações.</li></ol>');
+  parts.push('<h4>Análise</h4><p>Velocidade da água correlaciona-se com potência gerada. Pequenas perdas por atrito.</p>');
+  parts.push('<h4>Aspectos técnicos</h4><ul>');
+  parts.push('<li>Energia cinética das marés.</li>');
+  parts.push('<li>Conversão mecânica → elétrica.</li>');
+  parts.push('<li>Potência: P = V × I.</li>');
+  parts.push('<li>Eficiência depende do alinhamento e fluxo.</li></ul>');
+  parts.push('<h4>Discussão ambiental</h4><p>Renovável e previsível, mas atenção ao impacto marinho.</p>');
+  parts.push('<h4>Conclusão</h4><p>Demonstrou princípios físicos e tecnológicos da energia das marés.</p>');
+  fullExplanation.innerHTML=parts.join('');
+  renderSteps();
+}
+function renderSteps(){
+  const steps=[
+    'Preparar bancada e conferir conexões mecânicas.',
+    'Checar multímetro.',
+    'Ligar fluxo lentamente.',
+    'Realizar leituras a cada 10s.',
+    'Alterar carga e observar variação.',
+    'Desligar fluxo e registrar observações.'
+  ];
+  stepsList.innerHTML='';
+  steps.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='note';
+    d.innerHTML=`<strong>Passo ${i+1}:</strong> ${s}`;
+    stepsList.appendChild(d);
+  });
+}
+downloadNotesBtn.addEventListener('click',()=>{
+  const lines=[];
+  lines.push('Resumo da demonstração — Energia das Marés');
+  lines.push('');
+  lines.push('Marcadores:');
+  markers.forEach(m=>lines.push(`- ${formatTime(m.time)}: ${m.label}`));
+  lines.push('');
+  lines.push('Transcrição:');
+  transcript.forEach(t=>lines.push(`${formatTime(t.t)} - ${t.text}`));
+  lines.push('');
+  lines.push('Passos:');
+  const stepEls=stepsList.querySelectorAll('.note');
+  stepEls.forEach(el=>lines.push('- '+el.textContent.trim()));
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='resumo_atividade_pratica.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+const quizData=[
+  {q:'Por que a água é boa para gerar energia (comparada ao ar)?',opts:['Porque é mais densa','Porque é mais leve','Porque tem cor azul'],ans:0},
+  {q:'O que mediríamos para calcular potência elétrica?',opts:['Tensão e corrente','Somente a tensão','A cor da turbina'],ans:0},
+  {q:'Um problema comum em ambiente marinho é:',opts:['Corrosão','Falta de água','Sobrecarga elétrica somente'],ans:0}
+];
+function renderQuiz(){
+  quizArea.innerHTML='';
+  quizData.forEach((item,idx)=>{
+    const qDiv=document.createElement('div');
+    qDiv.style.marginBottom='10px'; qDiv.style.padding='10px'; qDiv.style.gap='10px';
+    const qTitle=document.createElement('div'); qTitle.style.fontWeight='700';
+    qTitle.textContent=(idx+1)+'. '+item.q; qTitle.style.marginBottom='10px'
+    qDiv.appendChild(qTitle);
+    item.opts.forEach((opt,oidx)=>{
+      const b=document.createElement('div'); b.className='q-option';
+      b.textContent=opt;
+      b.addEventListener('click',()=>{
+        if(oidx===item.ans)b.classList.add('correct'); else b.style.background='linear-gradient(90deg,#fecaca,#fca5a5)';
+      });
+      qDiv.appendChild(b);
+    });
+    quizArea.appendChild(qDiv);
+  });
+}
+renderQuiz();
+window.addEventListener('keydown',(e)=>{
+  if(e.code==='Space' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+    e.preventDefault();
+    video.paused?video.play():video.pause();
+  } else if(e.code==='ArrowLeft') video.currentTime=Math.max(0,video.currentTime-5);
+  else if(e.code==='ArrowRight') video.currentTime=Math.min(video.duration,video.currentTime+5);
+});
+video.addEventListener('loadedmetadata',()=>{
+  if(markers.length===0){
+    addMarker(0,'Início — apresentação');
+    addMarker(Math.min(6,video.duration-1),'Montagem');
+    addMarker(Math.min(18,video.duration-1),'Ligando turbina');
+    addMarker(Math.min(34,video.duration-1),'Medição de tensão');
+  }
+  setTimeout(renderMarkers,100);
+});
+
+let lastScroll = 0;
+const header = document.querySelector('header');
+
+window.addEventListener('scroll', () => {
+  const currentScroll = window.pageYOffset;
+  if (currentScroll > lastScroll && currentScroll > 60) {
+    header.classList.add('hide'); 
+  } else {
+    header.classList.remove('hide'); 
+  }
+  lastScroll = currentScroll;
+});
+</script>
+</body>
+</html>

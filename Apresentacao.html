@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Energia das Marés — Apresentação Visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+ :root {
+  --bg: #071826;
+  --card: rgba(255,255,255,0.04);
+  --text: #e6f6ff;
+  --muted: #9fcfe0;
+  --accent: #06b6d4;
+  --accent2: #7dd3fc;
+  --glass: rgba(255,255,255,0.03);
+  --success: #7ee787;
+  --warn: #ffd166;
+  --danger: #ff7b7b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(2,40,58,0.9), rgba(1,18,28,0.85));
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 6px 30px rgba(0,120,200,0.07);
+}
+
+header .brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+header .logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #0ea5e9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #022;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 6px 18px rgba(2,8,16,0.5);
+}
+
+header .title {
+  font-weight: 800;
+  color: var(--accent2);
+  text-shadow: 0 0 6px rgba(0,200,255,0.15);
+}
+
+nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+nav a {
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 8px;
+  opacity: 0.95;
+}
+
+nav a:hover {
+  background: rgba(255,255,255,0.02);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px;
+  bottom: -2px;
+  background: linear-gradient(90deg, rgba(6,182,212,0.25), rgba(7,116,153,0.25), rgba(6,182,212,0.25));
+  background-size: 200% 100%;
+  animation: lineMove 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes lineMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 200% 0; }
+}
+
+main {
+  max-width: 1200px;
+  margin: 28px auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.section {
+  background: var(--card);
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+}
+
+.section-title {
+  text-align: center;
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  font-weight: 800;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#bannerCarousel {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg,#022b3a,#021524);
+}
+
+#bannerCarousel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 900ms ease, transform 12s linear;
+}
+
+#bannerCarousel img.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.banner-caption {
+  position: absolute;
+  left: 24px;
+  bottom: 30px;
+  z-index: 6;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(2,8,16,0.6), rgba(2,8,16,0.35));
+  backdrop-filter: blur(4px);
+  max-width: 60%;
+}
+
+.banner-caption h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.banner-caption p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+#historyCarousel {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(2,12,22,0.65), rgba(0,8,16,0.45));
+}
+
+.historyCard {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  padding: 20px;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 450ms ease;
+}
+
+.historyCard.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.history-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #002;
+}
+
+#historyControls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+#historyControls button {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+#historyControls button.active {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  color: #001;
+  font-weight: 700;
+}
+
+.calc-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.calc-row input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.04);
+  background: transparent;
+  color: var(--text);
+}
+
+#calcBtn {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border: 0;
+  padding: 10px 14px;
+  color: #002;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#energyBarWrap {
+  margin-top: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  padding: 8px;
+  border-radius: 10px;
+}
+
+#energyBar {
+  height: 18px;
+  background: rgba(0,0,0,0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#energyBarInner {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  transition: width 700ms ease, background 400ms ease;
+}
+
+.flashcards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.flashcard {
+  flex: 1 1 180px;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s;
+  text-align: center;
+}
+
+.flashcard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+}
+
+footer {
+  position: relative;
+  text-align: center;
+  padding: 28px;
+  margin-top: 30px;
+  color: var(--muted);
+  background: linear-gradient(180deg, #021524, #00121a);
+  border-top: 1px solid rgba(255,255,255,0.03);
+}
+
+footer .wave-footer {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  width: 100%;
+  height: 48px;
+  background: rgba(6,182,212,0.08);
+  border-radius: 100% 100% 0 0;
+  filter: blur(6px);
+}
+
+.kbd {
+  background: rgba(255,255,255,0.04);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+#waveAnimation {
+  position: relative;
+  height: 120px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.wave {
+  position: absolute;
+  width: 200%;
+  height: 100%;
+  background: rgba(6,182,212,0.3);
+  border-radius: 100%;
+  top: 50%;
+  left: -50%;
+  animation: waveMove 6s linear infinite;
+}
+
+.wave:nth-child(2) {
+  background: rgba(125,211,252,0.2);
+  animation-duration: 10s;
+  opacity: 0.5;
+}
+
+@keyframes waveMove {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(25%) translateY(-10px); }
+  100% { transform: translateX(50%) translateY(0); }
+}
+
+@media (max-width: 880px) {
+  #bannerCarousel { height: 280px; }
+  #historyCarousel { height: 240px; }
+}
+
+@media (max-width: 600px) {
+  nav { flex-wrap: wrap; gap: 6px; }
+  .banner-caption { max-width: 90%; left: 12px; bottom: 16px; }
+  .calc-row { flex-direction: column; gap: 6px; }
+  #energyBarWrap { margin-top: 8px; }
+  .flashcards { flex-direction: column; }
+  header{
+    flex-direction:column;
+    text-align:center;
+    gap:10px;
+    padding:12px 14px;
+     transition: transform 0.4s ease, opacity 0.3s ease;
+  }
+
+  header.hide{
+  transform: translateY(-100%);
+  opacity: 0;
+}
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">EM</div>
+    <div class="title">🌊 Energia das Marés</div>
+  </div>
+  <nav aria-label="principal">
+    <a href="#sobre">Sobre</a>
+    <a href="#historia">História</a>
+    <a href="#impactos">Impactos</a>
+    <a href="#calculadora">Calculadora</a>
+    <a href="#flashcards">Flashcards</a>
+    <a href="Pratica.html">Prática</a>
+    <a href="Grupo.html">Nosso Grupo</a>
+    <a href="index.html">Voltar</a>
+  </nav>
+</header>
+
+<main>
+  <div id="bannerCarousel" aria-hidden="false">
+    <img src="https://images.unsplash.com/photo-1718711610482-c23afd44e739?ixlib=rb-4.0.3&auto=format&fit=crop&q=80&w=1400" class="active" alt="Usina de maré - La Rance">
+    <img src="https://media.istockphoto.com/id/1435599334/pt/foto/underwater-turbines-for-in-stream-tidal-energy.jpg?s=1024x1024&w=is&k=20&c=WRkws7qwkupnTFqBbx06mDo22skpej4RsbcDZh_Wp2g=" alt="Turbina submersa">
+    <img src="https://images.unsplash.com/photo-1632576201861-28d241b46ceb?ixlib=rb-4.0.3&auto=format&fit=crop&q=80&w=1400" alt="Plataforma e maquinário">
+    <div class="banner-caption" id="bannerCaption">
+      <h3>Turbinas de Corrente — Energia previsível</h3>
+      <p>Exemplo de dispositivos que convertem o fluxo das marés em eletricidade constante.</p>
+    </div>
+  </div>
+
+  <section id="sobre" class="section">
+    <div class="section-title">O que é Energia das Marés?</div>
+    <p>A energia das marés é uma fonte renovável gerada pelo movimento periódico das águas do mar, causado pelas forças gravitacionais da Lua e do Sol. É uma energia com alta previsibilidade e potencial de operação contínua.</p>
+    <ul style="margin-top:8px;color:var(--muted)">
+      <li><strong>Como funciona:</strong> a diferença de nível (marés altas/baixas) e correntes movem rotores que acionam geradores.</li>
+      <li><strong>Aplicações:</strong> geração local, complementação de redes, dessalinização e abastecimento seguro.</li>
+    </ul>
+  </section>
+
+  <section id="historia" class="section" aria-labelledby="histTitle">
+    <div class="section-title" id="histTitle">História & Linha do Tempo</div>
+    <div id="historyCarousel" role="region" aria-live="polite"></div>
+    <div id="historyControls" aria-hidden="false"></div>
+    <div style="margin-top:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap">
+      <div><span class="kbd">→</span> Navegue pelos anos</div>
+      <div><span class="kbd">Auto</span> Rotação automática</div>
+    </div>
+  </section>
+
+  <section id="tipos" class="section">
+  <div class="section-title">Ilustração: Usina de Maré</div>
+  <img src="https://s1.static.brasilescola.uol.com.br/be/2022/03/usina-lago-sihwa.jpg" 
+       alt="Usina de maré" 
+       style="width:50%;border-radius:12px;display:block;margin:20px auto;box-shadow: inset 0 -30px 60px rgba(0,0,0,0.25);">
+  <p style="margin-top:8px;color:var(--muted)">
+    Usina de Maré<br><br>
+    Uma usina de maré é uma instalação que converte a energia cinética e potencial das marés em eletricidade. Ela funciona aproveitando a diferença de nível entre a maré alta e a maré baixa ou o fluxo de correntes marítimas. A água em movimento faz girar turbinas ligadas a geradores, produzindo energia renovável e previsível.
+  </p>
+  <p style="margin-top:4px;color:var(--muted)">
+    <strong>Características principais:</strong><br>
+    • Fonte renovável e previsível, pois o ciclo das marés é constante.<br>
+    • Pode operar 24/7, diferentemente de solar ou eólica.<br>
+    • Existem dois principais tipos:<br>
+    &nbsp;&nbsp;- Barragens de maré (barrages): formam reservatórios e liberam água controladamente através de turbinas.<br>
+    &nbsp;&nbsp;- Turbinas de corrente: aproveitam diretamente o fluxo de correntes submersas, sem grandes barragens.<br>
+    • Exemplo histórico: Usina de La Rance, França (1966) — primeira grande instalação comercial.
+  </p>
+  <p style="margin-top:4px;color:var(--muted)">
+    <strong>Impactos ambientais e sociais:</strong><br>
+    • Pode alterar habitats marinhos e sedimentação local.<br>
+    • Necessita de planejamento para reduzir impactos sobre pesca e fauna.<br>
+    • Geração de empregos e integração energética em regiões costeiras.
+  </p>
+</section>
+
+
+  <section id="impactos" class="section">
+    <div class="section-title">Impactos Ambientais e Sociais</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card">
+        <h4>Ambientais</h4>
+        <ul style="color:var(--muted)">
+          <li>Alteração do fluxo de sedimentos e habitats bentônicos.</li>
+          <li>Barreiras podem afetar migração de peixes; projetos incluem passagens faunísticas.</li>
+          <li>Ruído subaquático durante construção — mitigado com janelas de instalação.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Socioeconômicos</h4>
+        <ul style="color:var(--muted)">
+          <li>Geração local e estabilidade de oferta elétrica.</li>
+          <li>Criação de empregos técnicos e oportunidades de P&D.</li>
+          <li>Planejamento participativo reduz conflitos com pesca local.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="wave" class="section">
+    <div class="section-title">Visualização das Marés</div>
+    <div id="waveAnimation" style="border-radius:10px;overflow:hidden">
+      <div class="wave" style="top:0;left:0;opacity:0.18"></div>
+      <div class="wave" style="top:0;left:0;opacity:0.12;animation-duration:10s"></div>
+    </div>
+    <p style="margin-top:8px;color:var(--muted)">Animação simples que comunica o movimento contínuo das marés.</p>
+  </section>
+
+  <section id="calculadora" class="section">
+    <div class="section-title">Calculadora de Potencial Energético</div>
+    <div class="calc-row">
+      <label style="color:var(--muted)">Fluxo Q (m³/s): <input id="flow" type="number" step="any" placeholder="ex: 50" /></label>
+      <label style="color:var(--muted)">Altura h (m): <input id="height" type="number" step="any" placeholder="ex: 3" /></label>
+      <button id="calcBtn" aria-controls="energyBar">Calcular</button>
+    </div>
+    <div id="energyBarWrap" aria-hidden="false">
+      <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:6px;color:var(--muted)">
+        <span>Potência estimada (kWh)</span><span id="energyValue">0 kWh</span>
+      </div>
+      <div id="energyBar"><div id="energyBarInner" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div></div>
+      <p style="margin-top:8px;color:var(--muted)">Fórmula: <em>E = ρ·g·Q·h</em> (ρ ≈ 1000 kg/m³, g ≈ 9.81 m/s²)</p>
+    </div>
+  </section>
+
+  <section id="flashcards" class="section">
+    <div class="section-title">Mini Jogo — Flashcards</div>
+    <div class="flashcards" id="flashcardsContainer" aria-live="polite"></div>
+    <p style="margin-top:8px;color:var(--muted)">Clique no card para ver a resposta.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wave-footer"></div>
+  <p>Feito por <strong>Eduardo</strong> — Apresentação interativa sobre Energia das Marés</p>
+</footer>
+
+<script>
+// ===== BANNER =====
+(function(){
+  const slides = Array.from(document.querySelectorAll('#bannerCarousel img'));
+  const captions = [
+    {title:'Turbinas de Corrente — Energia previsível', text:'Dispositivos submersos aproveitam correntes constantes.'},
+    {title:'Geradores no Oceano', text:'Soluções submersas integradas a cabos de transmissão costeiros.'},
+    {title:'Infraestrutura e manutenção', text:'Plataformas e acesso para manutenção e monitoramento.'}
+  ];
+  const captionEl = document.getElementById('bannerCaption');
+  let i = 0;
+  function show(idx){
+    slides.forEach((s,si)=> s.classList.toggle('active', si===idx));
+    const c = captions[idx % captions.length];
+    captionEl.querySelector('h3').textContent = c.title;
+    captionEl.querySelector('p').textContent = c.text;
+  }
+  setInterval(()=>{ i = (i+1) % slides.length; show(i); }, 4500);
+  show(0);
+})();
+
+// ===== HISTÓRIA =====
+(function(){
+  const historyData = [
+    {year:'400 a.C.', icon:'🛠️', title:'Moinhos de maré', text:'Primeiros registros do uso de moinhos.'},
+    {year:'1700s', icon:'⚓', title:'Expansão costeira', text:'Engenharias costeiras aproveitando diferenças de nível.'},
+    {year:'1966', icon:'🏗️', title:'La Rance (França)', text:'Inauguração da usina de La Rance.'},
+    {year:'1990s', icon:'🔬', title:'P&D em turbinas', text:'Turbinas submersas mais eficientes.'},
+    {year:'2000s', icon:'🌊', title:'Turbinas de corrente', text:'Projetos em estreitos e canais.'},
+    {year:'2010s', icon:'🔗', title:'Integração com rede', text:'Testes de integração e armazenamento.'},
+    {year:'2020s', icon:'♻️', title:'Soluções híbridas', text:'Combina marés, solar e eólica.'},
+    {year:'2025+', icon:'🚀', title:'Futuro', text:'Novas tecnologias e menor impacto ambiental.'}
+  ];
+  const container = document.getElementById('historyCarousel');
+  const controls = document.getElementById('historyControls');
+  let idx = 0, autoplay = true, timer;
+  function createCard(d,i){
+    const el = document.createElement('div');
+    el.className = 'historyCard' + (i===0?' active':'');
+    el.innerHTML = `<div style="display:flex;gap:16px;align-items:center">
+      <div class="history-badge">${d.icon}</div>
+      <div class="history-content">
+        <h3>${d.year} — ${d.title}</h3>
+        <p style="color:var(--muted)">${d.text}</p>
+      </div></div>`;
+    return el;
+  }
+  historyData.forEach((d,i)=>{
+    container.appendChild(createCard(d,i));
+    const btn = document.createElement('button'); btn.textContent=d.year;
+    btn.addEventListener('click',()=>{ show(i); });
+    controls.appendChild(btn);
+  });
+  const playBtn = document.createElement('button'); playBtn.textContent='Pause'; playBtn.style.marginLeft='8px';
+  playBtn.addEventListener('click',()=>{ autoplay=!autoplay; playBtn.textContent=autoplay?'Pause':'Play'; autoplay?startAuto():stopAuto(); });
+  controls.appendChild(playBtn);
+  function show(index){
+    const cards = container.querySelectorAll('.historyCard');
+    const btns = controls.querySelectorAll('button');
+    cards.forEach((c,i)=> c.classList.toggle('active', i===index));
+    btns.forEach((b,i)=> b.classList.toggle('active', i===index));
+    idx=index;
+  }
+  function startAuto(){ stopAuto(); timer=setInterval(()=>{ show((idx+1)%historyData.length); },4200);}
+  function stopAuto(){ if(timer) clearInterval(timer); timer=null;}
+  startAuto();
+  container.addEventListener('mouseenter', ()=>{ stopAuto(); autoplay=false; playBtn.textContent='Play'; });
+  container.addEventListener('mouseleave', ()=>{ if(!autoplay){ autoplay=true; playBtn.textContent='Pause'; startAuto(); } });
+})();
+
+// ===== CALCULADORA =====
+(function(){
+  const btn=document.getElementById('calcBtn');
+  const flowEl=document.getElementById('flow');
+  const heightEl=document.getElementById('height');
+  const energyValueEl=document.getElementById('energyValue');
+  const barInner=document.getElementById('energyBarInner');
+  btn.addEventListener('click',()=>{
+    const Q=parseFloat(flowEl.value), h=parseFloat(heightEl.value);
+    if(isNaN(Q)||isNaN(h)||Q<=0||h<=0){alert('Insira valores válidos.'); return;}
+    const rho=1000, g=9.81;
+    const power_watts=rho*g*Q*h;
+    const power_kwh=power_watts/1000;
+    const display=power_kwh.toFixed(2)+' kW';
+    energyValueEl.textContent=display;
+    const pct=Math.min(100, Math.round((power_kwh/1000)*100));
+    barInner.style.width=pct+'%';
+    if(pct<30) barInner.style.background='linear-gradient(90deg,var(--accent),var(--accent2))';
+    else if(pct<70) barInner.style.background='linear-gradient(90deg,var(--accent2),var(--success))';
+    else barInner.style.background='linear-gradient(90deg,var(--warn),var(--danger))';
+    barInner.setAttribute('aria-valuenow',pct);
+  });
+})();
+
+// ===== FLASHCARDS =====
+(function(){
+  const data=[
+    {q:'O que causa as marés?', a:'Principalmente a atração gravitacional da Lua e a rotação da Terra.'},
+    {q:'Qual a vantagem principal?', a:'Previsibilidade com horários e amplitude conhecidos.'},
+    {q:'Quais tecnologias existem?', a:'Barragens, turbinas de corrente, flutuantes e híbridos.'},
+    {q:'Impactos?', a:'Alteração de sedimentos e habitats marinhos.'},
+    {q:'Exemplo histórico?', a:'La Rance (França) — 1966.'},
+    {q:'Onde é viável?', a:'Áreas costeiras com grande variação de marés.'},
+    {q:'Como reduzir impactos?', a:'Estudos ambientais e tecnologia de baixo impacto.'}
+  ];
+  const container=document.getElementById('flashcardsContainer');
+  data.forEach(f=>{
+    const card=document.createElement('div');
+    card.className='flashcard'; card.tabIndex=0;
+    card.innerHTML=`<strong>${f.q}</strong><div style="margin-top:8px;color:var(--muted);display:none" class="ans">${f.a}</div>`;
+    card.addEventListener('click',()=>{
+      const ans=card.querySelector('.ans');
+      if(ans.style.display==='none'){ ans.style.display='block'; card.style.background='linear-gradient(90deg, rgba(6,182,212,0.12), rgba(125,211,252,0.06))'; }
+      else{ ans.style.display='none'; card.style.background=''; }
+    });
+    card.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); card.click(); } });
+    container.appendChild(card);
+  });
+})();
+
+let lastScroll = 0;
+const header = document.querySelector('header');
+
+window.addEventListener('scroll', () => {
+  const currentScroll = window.pageYOffset;
+  if (currentScroll > lastScroll && currentScroll > 60) {
+    header.classList.add('hide'); 
+  } else {
+    header.classList.remove('hide'); 
+  }
+  lastScroll = currentScroll;
+});
+</script>
+</body>
+</html>

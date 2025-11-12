@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dados — Energia das Marés</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#071826;
+  --card:rgba(255,255,255,0.04);
+  --muted:#9fcfe0;
+  --accent:#06b6d4;
+  --accent2:#7dd3fc;
+  --text:#e6f6ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,var(--bg),#021018);color:var(--text);-webkit-font-smoothing:antialiased;}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:linear-gradient(180deg,rgba(0,0,0,0.2),rgba(0,0,0,0.05));border-bottom:1px solid rgba(255,255,255,0.04)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:900;color:#001}
+nav a{color:var(--muted);text-decoration:none;padding:8px;border-radius:8px;font-weight:700}
+nav a:hover{color:var(--text)}
+
+main{max-width:1200px;margin:20px auto;padding:18px;display:grid;grid-template-columns:1fr 420px;gap:20px}
+.card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+#map{width:100%;height:520px;border-radius:10px;overflow:hidden}
+h2{margin:0 0 10px 0}
+.controls{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--accent);color:var(--text)}
+.search{flex:1;min-width:160px}
+input[type="search"]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+table{width:100%;border-collapse:collapse;margin-top:10px;color:var(--muted);font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.02)}
+th{cursor:pointer;font-weight:800;color:var(--text);background:rgba(255,255,255,0.01)}
+tr:hover td{background:linear-gradient(90deg,rgba(6,182,212,0.03),rgba(125,211,252,0.01));color:var(--text)}
+.small{font-size:12px;color:var(--muted)}
+.chartWrap{height:220px;margin-top:8px}
+.legendItem{display:flex;gap:8px;align-items:center;margin:6px 0}
+.swatch{width:14px;height:14px;border-radius:3px}
+.export{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+footer{max-width:1200px;margin:14px auto 40px auto;color:var(--muted);text-align:center}
+.tableWrap{max-height:320px;overflow:auto;border-radius:8px;padding-right:6px}
+@media (max-width:600px){
+  main{grid-template-columns:1fr;padding:14px}
+  header{flex-direction:column;gap:10px;text-align:center}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .rightCol,.leftCol{width:100%}
+  #map{height:400px}
+  table,th,td{font-size:13px}
+}
+@media (min-width:1500px){
+  main{max-width:1400px;grid-template-columns:1fr 480px;gap:28px}
+  #map{height:600px}
+  .chartWrap{height:260px}
+  table,th,td{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">EM</div>
+    <div>
+
+      <div style="font-weight:900">Energia das Marés — Dados</div>
+      <div class="small">Mapa interativo • Tabelas • Gráficos</div>
+    </div>
+  </div>
+  <nav>
+    <a href="index.html">Voltar</a>
+    <a href="dados.html">Dados</a>
+    <a href="Pratica.html">Prática</a>
+       <a href="Grupo.html">Nosso Grupo</a>
+  </nav>
+</header>
+
+<main>
+  <div class="leftCol">
+    <div class="card">
+      <h2>Mapa interativo — países com projetos</h2>
+      <div class="controls">
+        <label class="search"><input id="filterSearch" type="search" placeholder="Filtrar país"></label>
+        <button class="btn" id="zoomAll">Zoom</button>
+        <button class="btn" id="toggleMarkers">Marcadores</button>
+        <button class="btn" id="exportCSV">CSV</button>
+      </div>
+      <div id="map"></div>
+      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <div style="flex:1" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Capacidade instalada (kW)</strong><div class="small">por país</div></div>
+            <div class="small" id="capSum">Total: --</div>
+          </div>
+          <div class="chartWrap"><canvas id="barChart"></canvas></div>
+        </div>
+        <div style="width:220px" class="card">
+          <strong>Legenda</strong>
+          <div style="margin-top:8px">
+            <div class="legendItem"><div class="swatch" style="background:linear-gradient(90deg,#06b6d4,#7dd3fc)"></div><div class="small">Capacidade relativa</div></div>
+            <div class="legendItem"><div class="swatch" style="background:#ffd166"></div><div class="small">Produção moderada</div></div>
+            <div class="legendItem"><div class="swatch" style="background:#7ee787"></div><div class="small">Alta capacidade</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Tabela — capacidade e produção</h2>
+      <div class="small">Clique no cabeçalho para ordenar.</div>
+      <div class="tableWrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th data-key="country">País</th>
+              <th data-key="capacity">Capacidade (kW)</th>
+              <th data-key="annual">Produção (GWh)</th>
+              <th data-key="projects">Projetos</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="export">
+        <button class="btn" id="downloadJson">JSON</button>
+        <button class="btn" id="resetFilter">Resetar</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="rightCol">
+    <div class="card">
+      <h3>Resumo rápido</h3>
+      <p class="small">Em 2023, a capacidade global estimada foi de ~513 MW.</p>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03)">
+      <div style="margin-top:8px">
+        <div><strong>Maior capacidade:</strong> França</div>
+        <div><strong>Total:</strong> <span id="totalCap">-- kW</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Fatos rápidos</h3>
+      <ul style="color:var(--muted);margin-top:8px">
+        <li>Em 2023, a capacidade global foi de ~513 MW.</li>
+        <li>La Rance (França) e Sihwa Lake (Coreia) dominam a produção.</li>
+        <li>Tecnologias emergentes: turbinas de corrente e energia de ondas.</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top:12px;text-align:center">
+      <img src="https://s1.static.brasilescola.uol.com.br/be/2022/03/usina-lago-sihwa.jpg" alt="Usina de maré" style="width:100%;border-radius:10px;object-fit:cover">
+      <p style="margin-top:8px;color:var(--muted)">Imagem ilustrativa de um arranjo de turbinas/barragens.</p>
+    </div>
+  </aside>
+</main>
+
+<footer>Feito por <strong>Eduardo</strong> — Dados de exemplo/real combinado.</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const DATA=[
+{id:'fr',country:'França',lat:48.58,lon:-1.73,capacity:240000,annual:520,projects:'La Rance'},
+{id:'kr',country:'Coreia do Sul',lat:36.5,lon:127.5,capacity:254000,annual:550,projects:'Sihwa Lake'},
+{id:'pt',country:'Portugal',lat:39.7,lon:-8.4,capacity:3500,annual:7,projects:'Pilotos Corrente'},
+{id:'ca',country:'Canadá',lat:47.56,lon:-52.71,capacity:4000,annual:9,projects:'Bay of Fundy'},
+{id:'uk',country:'Reino Unido',lat:50,lon:-5,capacity:6000,annual:14,projects:'Demonstrators Corrente'}
+];
+let map,markersLayer,markersOn=true;let markers=[];let filtered=DATA.slice();let barChart;
+function initMap(){
+  map=L.map('map',{zoomControl:true}).setView([20,0],2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  markersLayer=L.layerGroup().addTo(map);
+  renderMarkers(DATA);
+}
+function createMarker(d){
+  const r=Math.max(6,Math.sqrt(d.capacity)*0.002);
+  const circle=L.circleMarker([d.lat,d.lon],{radius:r,fillColor:colorByCapacity(d.capacity),color:'#001',weight:0.8,fillOpacity:0.9});
+  circle.bindPopup(`<div style="font-weight:800">${d.country}</div><div class="small">Capacidade: ${numberWithCommas(d.capacity)} kW</div><div class="small">Produção: ${d.annual} GWh</div><div class="small">Projetos: ${d.projects}</div>`);
+  return circle;
+}
+function renderMarkers(list){
+  markersLayer.clearLayers();markers=[];
+  list.forEach(d=>{const m=createMarker(d);m.addTo(markersLayer);markers.push({id:d.id,marker:m,data:d});});
+}
+function numberWithCommas(x){return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function colorByCapacity(cap){if(cap>=100000)return'#7ee787';if(cap>=10000)return'#ffd166';return'#7dd3fc';}
+const tableTbody=document.querySelector('#dataTable tbody');
+function renderTable(list){
+  tableTbody.innerHTML='';
+  list.forEach(d=>{
+    const tr=document.createElement('tr');
+    tr.dataset.id=d.id;
+    tr.innerHTML=`<td>${d.country}</td><td>${numberWithCommas(d.capacity)}</td><td>${d.annual}</td><td>${d.projects}</td>`;
+    tr.addEventListener('click',()=>{map.setView([d.lat,d.lon],7,{animate:true});const m=markers.find(x=>x.id===d.id);if(m)m.marker.openPopup();});
+    tableTbody.appendChild(tr);
+  });
+}
+function sortByKey(key,asc=true){
+  filtered.sort((a,b)=>{if(typeof a[key]==='string')return asc?a[key].localeCompare(b[key]):b[key].localeCompare(a[key]);return asc?a[key]-b[key]:b[key]-a[key];});
+  renderTable(filtered);updateChart(filtered);
+}
+document.getElementById('filterSearch').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  filtered=DATA.filter(d=>d.country.toLowerCase().includes(q)||d.projects.toLowerCase().includes(q));
+  renderTable(filtered);renderMarkers(filtered);updateChart(filtered);updateSummary(filtered);
+});
+function toCSV(arr){const keys=['country','capacity','annual','projects'];const csv=[keys.join(',')].concat(arr.map(r=>keys.map(k=>`"${String(r[k]).replace(/"/g,'""')}"`).join(','))).join('\n');return csv;}
+document.getElementById('exportCSV').addEventListener('click',()=>{const csv=toCSV(filtered);const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mares_dados.csv';document.body.appendChild(a);a.click();a.remove();});
+document.getElementById('downloadJson').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(filtered,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mares_dados.json';document.body.appendChild(a);a.click();a.remove();});
+function initChart(){
+  const ctx=document.getElementById('barChart').getContext('2d');
+  barChart=new Chart(ctx,{type:'bar',data:{labels:DATA.map(d=>d.country),datasets:[{label:'Capacidade (kW)',data:DATA.map(d=>d.capacity),borderRadius:6,barThickness:28}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#cfeefc'}},y:{ticks:{color:'#cfeefc'}}}}});
+}
+function updateChart(list){barChart.data.labels=list.map(d=>d.country);barChart.data.datasets[0].data=list.map(d=>d.capacity);barChart.update();}
+function updateSummary(list){const totalCap=list.reduce((s,x)=>s+(Number(x.capacity)||0),0);document.getElementById('totalCap').textContent=numberWithCommas(totalCap)+' kW';document.getElementById('capSum').textContent='Total: '+numberWithCommas(totalCap)+' kW';}
+document.getElementById('zoomAll').addEventListener('click',()=>{const group=L.featureGroup(markers.map(m=>m.marker));if(markers.length)map.fitBounds(group.getBounds().pad(0.4));});
+document.getElementById('toggleMarkers').addEventListener('click',()=>{markersOn=!markersOn;if(markersOn)markersLayer.addTo(map);else markersLayer.remove();});
+document.querySelectorAll('#dataTable th').forEach(th=>{let asc=true;th.addEventListener('click',()=>{const key=th.dataset.key;sortByKey(key,asc);asc=!asc;});});
+window.addEventListener('load',()=>{initMap();renderTable(DATA);initChart();updateSummary(DATA);setTimeout(()=>updateChart(DATA),300);});
+
+</script>
+</body>
+</html>
